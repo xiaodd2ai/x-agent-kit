@@ -1,0 +1,43 @@
+# 这是你唯一必须填的文件。填完对 agent 说「初始化」（Claude Code 里是 /setup），
+# 它会把没填的问完，再生成 strategy/ 和 voice/profile.md。
+# 留空的字段 agent 会问你，不会替你编。
+
+handle: ""                # X 用户名，不带 @
+display_name: ""          # 显示名
+language: zh-CN           # 发帖语言
+timezone: Asia/Shanghai
+premium: false            # 开了 X Premium 填 true，才允许写长帖和 X 文章
+
+bio: ""                   # 现在线上的 bio，原样贴进来
+one_liner: ""             # 一句话定位：你是谁，写什么
+
+readers:                  # 写给谁看，越具体越好
+  - ""
+not_for:                  # 明确不写给谁
+  - ""
+
+pillars:                  # 2 到 4 个内容支柱，share 加起来 100
+  - id: ""                # 英文小写代号，写进每篇稿子的 frontmatter
+    name: ""
+    share: 50
+    role: ""              # 这个支柱在账号里起什么作用
+  - id: ""
+    name: ""
+    share: 50
+    role: ""
+
+redlines:                 # 任何情况下不能出现在稿子里的东西
+  names: []               # 公司、客户、项目代号、同事姓名
+  topics: []              # 不碰的话题
+  notes: ""               # 其他要 agent 记住的边界
+
+cadence:
+  posts_per_week: 3       # 对内的节奏，不对外承诺
+  best_slots: []          # 例：["周二 21:30", "周四 21:30", "周日 21:00"]
+
+daily:
+  candidates: 4           # 每天给几个候选，3 到 5
+
+radar:
+  topics: []              # 你的领域关键词，用来从雷达线索里筛题。例：["agent", "claude code", "mcp"]
+  skip: []                # 永远不想看到的词

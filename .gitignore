@@ -1,0 +1,20 @@
+.DS_Store
+*.swp
+__pycache__/
+node_modules/
+
+# 密钥和本机配置，永远不入库
+.env
+.env.*
+.baoyu-skills/.env
+
+# 雷达的快照和数据库（报告入库，状态不入库）
+radar/state/
+radar/reports/*.log
+
+# 还没经你同意的风格卡提议
+voice/profile.proposed.md
+
+# 临时素材和配图的中间产物
+assets/tmp/
+assets/**/src/*.html

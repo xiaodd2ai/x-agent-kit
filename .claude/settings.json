@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "baoyu-skills": {
+      "source": {
+        "source": "github",
+        "repo": "JimLiu/baoyu-skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "baoyu-skills@baoyu-skills": true
+  }
+}

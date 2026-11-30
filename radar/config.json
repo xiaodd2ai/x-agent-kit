@@ -1,0 +1,25 @@
+{
+  "lang": "zh",
+
+  "x_accounts": {
+    "labs": ["AnthropicAI", "claudeai", "OpenAI", "OpenAIDevs", "GoogleDeepMind", "GoogleAIStudio",
+             "Alibaba_Qwen", "deepseek_ai", "Kimi_Moonshot", "xai", "AIatMeta", "MistralAI",
+             "huggingface", "cursor_ai"],
+    "bloggers": ["dotey", "op7418", "_akhaliq", "simonw", "swyx", "karpathy"]
+  },
+
+  "sitemaps": {},
+
+  "topics": {
+    "AI coding": "claude code|codex|cursor|agent|\\bmcp\\b|skill|copilot|harness"
+  },
+
+  "known_terms": [],
+  "stop_words": [],
+
+  "judge": {"model": "gpt-4.1-mini", "min_score": 0.5},
+  "breakout": {"window_days": 14, "min_stars": 300, "velocity_min": 200, "delta_min": 400},
+  "review": {"after_days": 14, "per_day": 5},
+  "usecases": {"per_day": 0},
+  "gsc": {}
+}
