@@ -6,7 +6,6 @@ node_modules/
 # 密钥和本机配置，永远不入库
 .env
 .env.*
-.baoyu-skills/.env
 
 # 雷达的快照和数据库（报告入库，状态不入库）
 radar/state/

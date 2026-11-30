@@ -24,7 +24,7 @@
 | 2 | 今日简报：3 到 5 个候选，各带信号、形式、钩子方向 | AI | 「今天发什么」或 `/daily` |
 | 3 | 拍板，亲手试一下选中的东西 | **你** | 「写第 2 个」 |
 | 4 | 先给 3 个钩子，选定后成稿、配图、体检 | AI | `/draft` `/illustrate` `/polish` |
-| 5 | 发布 | **你** | AI 最多把稿子填进编辑器停在草稿 |
+| 5 | 发布 | **你** | AI 把终稿和图片顺序备好，你粘贴、上传、发布 |
 | 6 | 回填链接，取回线上实发的正文，存下你的改动 | AI | 「发了，链接是 …」或 `/archive` |
 
 两条不会变的规则：
@@ -146,7 +146,6 @@ tests/                   脚本的离线测试
 ## 致谢
 
 - [zhuyansen/new-term-radar](https://github.com/zhuyansen/new-term-radar)（MIT）：新词雷达
-- [JimLiu/baoyu-skills](https://github.com/JimLiu/baoyu-skills)（MIT）：可选的配图和填草稿技能，出图脚本兼容它的 `codex-cli` 后端
 - [xai-org/x-algorithm](https://github.com/xai-org/x-algorithm)（Apache-2.0）：推荐算法源码
 
 ## License

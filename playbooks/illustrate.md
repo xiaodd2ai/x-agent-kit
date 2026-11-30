@@ -32,8 +32,6 @@ python3 scripts/codex_imagegen.py --image assets/articles/<日期-slug>/cover-bg
 - 要参考图就加 `--ref <图片>`。
 - 没有 Codex 登录：只走 HTML 路线，或者请用户自己提供图。
 
-用户装了 [baoyu-skills](https://github.com/JimLiu/baoyu-skills) 的话，它的封面、文章配图、信息图技能也能用，`codex-cli` 后端可以指到这个脚本（环境变量 `BAOYU_CODEX_IMAGEGEN_BIN`）。这是可选项，不装不影响任何流程。
-
 ## 3. 截图的红线
 
 用户给的截图发布前逐张检查：公司名、同事姓名、内网地址、客户信息、聊天对象的头像和昵称。有就打码或重截，拿不准标 `⚠️ 待确认是否可公开`。

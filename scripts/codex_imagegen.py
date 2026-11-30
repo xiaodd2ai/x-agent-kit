@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 """Generate one image with the Codex CLI's built-in image_gen tool (your Codex login, no API key).
 
-Standalone:
     python3 scripts/codex_imagegen.py --image out.png --prompt-file brief.md --aspect 5:2 [--ref ref.png]
 
-Also a drop-in for baoyu-image-gen's `codex-cli` provider: point BAOYU_CODEX_IMAGEGEN_BIN at this
-file. It accepts the same flags as baoyu's wrapper and prints the same last-line JSON:
+The last line printed is JSON:
     {"status": "ok", "path": ..., "bytes": ..., "width": ..., "height": ..., "elapsed_seconds": ...}
     {"status": "error", "error_kind": ..., "error": ...}   (exit 1)
 
-Differences from baoyu's bundled wrapper, both measured on codex-cli 0.165.0:
+How it calls Codex (checked on codex-cli 0.165.0 and 0.172.0):
 - Pins `model_provider="openai"` for the call. image_gen only exists on Codex's built-in openai
   provider; with a relay as the config default the session has no image tool and writes nothing.
 - Pins a model the ChatGPT account accepts (a relay's model name is rejected there): $CODEX_IMAGEGEN_MODEL,

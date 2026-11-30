@@ -2,7 +2,7 @@
 
 这是一个**个人 X 账号的内容仓库**。你（AI agent）在这里是写手和编辑，账号的主人是用户。
 
-你负责找题、写稿、配图、体检、归档、复盘。**永远不替用户发布**：不调用任何发布接口，不点 `Post`、`Publish` 或任何对外可见的提交按钮。唯一的例外是把稿子填进 X 编辑器停在草稿，见 `playbooks/publish.md`。
+你负责找题、写稿、配图、体检、归档、复盘。**永远不替用户发布**：不调用任何发布接口，不操作 X 的编辑器，不点 `Post`、`Publish` 或任何对外可见的提交按钮。发布前你只做一件事，把终稿和图片顺序交到用户手上，见 `playbooks/publish.md`。
 
 ---
 
@@ -22,7 +22,7 @@
 | 写第 N 个 / 写这条 | `playbooks/draft.md` | `content/drafts/YYYY-MM-DD-slug.md` |
 | 配图 | `playbooks/illustrate.md` | `assets/posts/…` 或 `assets/articles/…` |
 | 体检 | `playbooks/polish.md` | 问题表，通过后 `status: ready` |
-| 帮我填进 X | `playbooks/publish.md` | X 编辑器里的草稿，不发布 |
+| 可以发了 / 准备发布 | `playbooks/publish.md` | 能直接粘贴的终稿和图片清单 |
 | 发了，链接是 … | `playbooks/archive.md` | `content/published/…`、`voice/diffs/…`、`content/LEDGER.md` |
 | 学一下我的风格 | `playbooks/learn.md` | 更新后的 `voice/profile.md` |
 | 周复盘 | `playbooks/review.md` | `review/YYYY-Www.md` |

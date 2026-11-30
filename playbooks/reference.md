@@ -5,10 +5,9 @@
 ## 加一个想学的作者
 
 1. 建目录 `reference/authors/<handle>/`，从 `reference/authors/_template/` 复制 `style-card.md`。
-2. 收集他的帖子到 `posts/`，至少 10 条，少了看不出规律。三种来源：
+2. 收集他的帖子到 `posts/`，至少 10 条，少了看不出规律。两种来源：
    - 短帖：`python3 scripts/xpost.py fetch <链接> --out reference/authors/<handle>/posts`
    - 长帖和 X 文章：接口取不全，请用户复制正文存成文件。
-   - 装了 baoyu-skills 的话，`baoyu-danger-x-to-markdown` 能转整篇，但它走的是非官方接口，用之前要用户明确同意。
 3. 写风格卡，只回答 4 个问题：他怎么开头、正文怎么搭、怎么收尾、哪一点是他独有的。每条结论带 2 个以上的例子路径。
 4. 最后一节写清「能学的」和「不能抄的」。能学的是结构和节奏。不能抄的是他的句子、他的经历、他的数字。
 
