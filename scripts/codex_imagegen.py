@@ -79,8 +79,11 @@ def instruction(brief, aspect, size, refs):
 
 
 def image_size(path):
-    out = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", str(path)],
-                         capture_output=True, text=True)
+    try:
+        out = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", str(path)],
+                             capture_output=True, text=True)
+    except FileNotFoundError:  # sips is macOS only; the size is informational
+        return 0, 0
     dims = {}
     for line in out.stdout.splitlines():
         key, _, value = line.strip().partition(": ")

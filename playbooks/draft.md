@@ -2,6 +2,8 @@
 
 输入：今天简报里的候选编号、选题池里的一条，或者用户直接给的题。
 
+题目来自今天的简报时，先在 `daily/<今天>.md` 的「你的决定」里记一行：选了第几个。用户顺口说了为什么不选别的，也记上。
+
 ## 1. 准备
 
 读 `voice/profile.md`、`voice/corrections.md`、`strategy/02-pillars.md`、`templates/hooks.md`。

@@ -34,7 +34,7 @@
 
 ## 开始用
 
-需要：`git`、`python3`、[`uv`](https://docs.astral.sh/uv/)（跑雷达）、Chrome（出图），以及 Claude Code 或 Codex。
+需要：`git`、`python3`、[`uv`](https://docs.astral.sh/uv/)（跑雷达）、Chrome（渲染带字的图），以及 Claude Code 或 Codex。
 
 ```bash
 # 1. 点 GitHub 上的「Use this template」建你自己的仓库（建议私有），然后克隆
@@ -124,8 +124,8 @@ tests/                   脚本的离线测试
 ## 配图
 
 - **带准确文字的图**（命令、数字、表格、流程）：写成 HTML，用 `scripts/render.py` 渲染。图像模型会把字画错。
-- **封面和氛围图**：仓库的 `.claude/settings.json` 启用了 [baoyu-skills](https://github.com/JimLiu/baoyu-skills)，里面有封面、文章配图、信息图和结构图的技能。Claude Code 里第一次用先装一下：`claude plugin install baoyu-skills@baoyu-skills --scope project`。有 Codex 登录的话，`scripts/codex_imagegen.py` 不需要 API key 也能出图。
-- 都不想装也行，只走 HTML 这一条路。
+- **封面和氛围图**：`scripts/codex_imagegen.py` 用你的 Codex 登录出图，不需要 API key。生成图里不放文字，标题用 HTML 叠上去。
+- 没有 Codex 也行，只走 HTML 这一条路。这页的图全是 HTML 渲染的。
 
 ## 算法事实
 
@@ -146,7 +146,7 @@ tests/                   脚本的离线测试
 ## 致谢
 
 - [zhuyansen/new-term-radar](https://github.com/zhuyansen/new-term-radar)（MIT）：新词雷达
-- [JimLiu/baoyu-skills](https://github.com/JimLiu/baoyu-skills)（MIT）：配图和填草稿的技能
+- [JimLiu/baoyu-skills](https://github.com/JimLiu/baoyu-skills)（MIT）：可选的配图和填草稿技能，出图脚本兼容它的 `codex-cli` 后端
 - [xai-org/x-algorithm](https://github.com/xai-org/x-algorithm)（Apache-2.0）：推荐算法源码
 
 ## License

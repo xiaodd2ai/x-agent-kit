@@ -17,7 +17,6 @@ import difflib
 import html
 import json
 import re
-import subprocess
 import sys
 import urllib.parse
 import urllib.request
@@ -193,12 +192,6 @@ def normalize(text):
     return out
 
 
-def tracked(path):
-    r = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--error-unmatch", str(path)],
-                       capture_output=True, text=True)
-    return r.returncode == 0
-
-
 def cmd_archive(args):
     draft = Path(args.draft).resolve()
     fm, body = split_doc(draft.read_text(encoding="utf-8"))
@@ -269,10 +262,9 @@ def cmd_archive(args):
     dest = dest_dir / draft.name
     if dest.exists() and dest != draft:
         sys.exit(f"已存在：{dest}")
-    if tracked(draft):
-        subprocess.run(["git", "-C", str(ROOT), "mv", str(draft), str(dest)], check=True)
-    else:
-        draft.rename(dest)
+    # A plain move, not `git mv`: sandboxed agents cannot write to .git. The move is recorded
+    # when the change is committed.
+    draft.rename(dest)
     dest.write_text(new_text, encoding="utf-8")
 
     if changed:

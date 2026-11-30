@@ -12,7 +12,7 @@
 
 **A. 用户自己贴。** 把最终正文放进一个代码块（去掉备注和字数标注），串按条分开，后面列出图片路径和顺序。
 
-**B. 填进 X 编辑器停在草稿。** 只在用户要求、且装了 baoyu-skills 的 `baoyu-post-to-x` 时做：
+**B. 填进 X 编辑器停在草稿。** 可选。只在用户明确要求、且他自己装了 [baoyu-skills](https://github.com/JimLiu/baoyu-skills) 的 `baoyu-post-to-x` 时做，默认走 A：
 
 - 帖子：`x-browser.ts "<正文>" --image <图>`，脚本填好内容后把浏览器留着。
 - 文章：`x-article.ts <文章.md> --cover <封面>`，**不加 `--submit`**。

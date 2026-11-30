@@ -18,15 +18,21 @@
 python3 scripts/render.py assets/posts/<日期-slug>/src/fig1.html assets/posts/<日期-slug>/fig1.png --width 1200 --height 675
 ```
 
-HTML 源文件留在 `src/`。配色和字体全篇统一。装了 baoyu-skills 的话，结构图也可以交给 `baoyu-diagram`。
+HTML 源文件留在 `src/`。配色和字体全篇统一。
 
-**氛围图和封面底图用图像模型。** 生成图里不放大段文字，标题用 HTML 叠上去。
+**封面和氛围图用 Codex 出图。** 走的是用户自己的 Codex 登录，不需要 API key：
 
-- 装了 baoyu-skills：`baoyu-cover-image` 出封面，`baoyu-article-illustrator` 给文章定位配图，`baoyu-image-gen` 直接出图。第一次用会让用户选后端，配置存在 `.baoyu-skills/baoyu-image-gen/EXTEND.md`。
-- 有 Codex 登录、没有 API key：`python3 scripts/codex_imagegen.py --image out.png --prompt-file brief.md --aspect 5:2`。
-- 两样都没有：只走 HTML 路线，或者请用户自己提供图。
+```bash
+python3 scripts/codex_imagegen.py --image assets/articles/<日期-slug>/cover-bg.png \
+  --prompt-file assets/articles/<日期-slug>/prompts/cover-bg.md --aspect 5:2
+```
 
-生图提示词存进 `prompts/`，下次改图能复用。
+- 提示词写成文件存进 `prompts/`，下次改图能复用。
+- **生成图里不放文字**，在提示词里明说「no text」，并给标题留出空白。标题用 HTML 叠上去，再用 `scripts/render.py` 渲染成最终的图。
+- 要参考图就加 `--ref <图片>`。
+- 没有 Codex 登录：只走 HTML 路线，或者请用户自己提供图。
+
+用户装了 [baoyu-skills](https://github.com/JimLiu/baoyu-skills) 的话，它的封面、文章配图、信息图技能也能用，`codex-cli` 后端可以指到这个脚本（环境变量 `BAOYU_CODEX_IMAGEGEN_BIN`）。这是可选项，不装不影响任何流程。
 
 ## 3. 截图的红线
 

@@ -42,7 +42,14 @@ claude -p "读 AGENTS.md，按 playbooks/daily.md 执行" \
 
 上面没有放行联网。agent 打不开候选仓库的页面，会在简报里写明「未核实」，并把「先只读核实」排进你要做的事。想让它自己核实，就在 `--allowedTools` 里加上 `"WebFetch"`。
 
-Codex 的等价写法是 `codex exec "读 AGENTS.md，按 playbooks/daily.md 执行"`，这一条还没实测。
+Codex 的写法：
+
+```bash
+codex exec -s workspace-write -c sandbox_workspace_write.network_access=true \
+  "读 AGENTS.md，按 playbooks/daily.md 执行"
+```
+
+这条也实测过（Codex CLI 0.172.0，2026-11-30），同样的写法跑通了 `daily.md`、`draft.md` 和 `archive.md`。两点要知道：Codex 的沙箱默认不联网，雷达和回填都要联网，所以要打开 `network_access`；沙箱可能不让写 `.git`，提交那一步被拦住时 agent 会告诉你，自己提交一下就行。
 
 把它接在雷达后面，放进同一个定时任务。前提是 `account.yml` 已经填完，否则 agent 会停在初始化。
 

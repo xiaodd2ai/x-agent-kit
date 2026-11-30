@@ -38,7 +38,7 @@ python3 scripts/render.py --help     # 出图要本机有 Chrome
 
 `git submodule update --init` 之后 `reference/x-algorithm` 还是空的，说明子模块没登记上，告诉用户补一条：`git submodule add --depth 1 https://github.com/xai-org/x-algorithm.git reference/x-algorithm`。没有它不影响日常使用，agent 平时读的是 `strategy/04-algorithm.md`。
 
-可选：`codex`（用 ChatGPT 登录出图）、`bun` 或 `npx`（baoyu-skills 的出图和填草稿）。Claude Code 提示 baoyu-skills 没装时，告诉用户运行 `claude plugin install baoyu-skills@baoyu-skills --scope project`，不装也不影响找题和写稿。
+可选：`codex`。封面和氛围图用 `scripts/codex_imagegen.py` 出，走用户的 Codex 登录，不需要 API key。没有也不影响找题和写稿，带字的图一律用 HTML 渲染。
 
 ## 6. 第一次跑雷达
 
