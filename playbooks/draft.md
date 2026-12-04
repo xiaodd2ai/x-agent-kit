@@ -8,6 +8,8 @@
 
 读 `voice/profile.md`、`voice/corrections.md`、`strategy/02-pillars.md`、`templates/hooks.md`。
 
+实测、踩坑或复盘题，可以用 [x-storytelling](../.agents/skills/x-storytelling/SKILL.md) 挑钩子、理顺正文和检查结尾。
+
 从 `content/published/` 里取同支柱、同类型最近的 5 条当范例，看它们的句长、断行、开头和收尾。不够 5 条有几条用几条，一条都没有就看 `voice/samples/`。
 
 ## 2. 一手闸门
