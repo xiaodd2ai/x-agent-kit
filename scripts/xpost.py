@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""x-agent-kit helper: count, archive, metrics, ledger. Standard library only.
+"""x-agent-kit helper: count, paste, archive, metrics, ledger. Standard library only.
 
   xpost.py count   <draft.md>                       weighted length of each post in a draft
+  xpost.py paste   <article.md> [--out FILE]        an article as a page you copy into X's editor
   xpost.py archive <draft.md> <url> [<url> ...]     after YOU published: write the link back, pull the
                    [--published "YYYY-MM-DD HH:MM"]  text that actually went out, save what changed
                    [--text-file FILE | --no-fetch]
@@ -140,6 +141,126 @@ def cmd_count(args):
         sys.exit(1)
 
 
+# ---------- paste page for articles ----------
+
+def inline_text(body):
+    """An article's text with every [图] line left where it is. Only the comments go."""
+    lines = [line.rstrip() for line in COMMENT_RE.sub("", body).split("\n")]
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+
+
+FILE_RE = re.compile(r"[\w./-]+\.(?:png|jpe?g|gif|webp|mp4|mov)", re.I)
+IMAGE_RE = re.compile(r"^!\[[^\]]*\]\(([^)\s]+)\)\s*$")
+
+
+def inline_html(text):
+    text = html.escape(text, quote=False)
+    text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
+    return re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', text)
+
+
+def article_html(text):
+    """The Markdown an X article can hold (headings, lists, quotes, bold, links) as HTML blocks.
+    A [图] line or a Markdown image becomes a visible marker, because images are uploaded by hand.
+    -> (html blocks, file name of each figure in order)."""
+    blocks, figures = [], []
+    for block in re.split(r"\n\s*\n", text):
+        lines = [line.strip() for line in block.strip().split("\n") if line.strip()]
+        if not lines:
+            continue
+        image = IMAGE_RE.match(lines[0])
+        if MEDIA_RE.match(lines[0]) or image:
+            found = FILE_RE.search(image.group(1) if image else lines[0])
+            figures.append(Path(found.group(0)).name if found else f"第 {len(figures) + 1} 张")
+            blocks.append(f'<p class="fig">【这里插入图 {len(figures)}：{html.escape(figures[-1])}。'
+                          "传完图删掉这一行】</p>")
+        elif re.match(r"#{1,6}\s", lines[0]) and len(lines) == 1:
+            level, title = re.match(r"(#+)\s+(.*)", lines[0]).groups()
+            tag = "h2" if len(level) <= 2 else "h3"
+            blocks.append(f"<{tag}>{inline_html(title)}</{tag}>")
+        elif all(re.match(r"[-*]\s", l) for l in lines):
+            blocks.append("<ul>" + "".join(f"<li>{inline_html(l[1:].strip())}</li>" for l in lines) + "</ul>")
+        elif all(re.match(r"\d+[.)]\s", l) for l in lines):
+            items = [re.sub(r"^\d+[.)]\s+", "", l) for l in lines]
+            blocks.append("<ol>" + "".join(f"<li>{inline_html(i)}</li>" for i in items) + "</ol>")
+        elif all(l.startswith(">") for l in lines):
+            quote = "<br>".join(inline_html(l[1:].strip()) for l in lines)
+            blocks.append(f"<blockquote>{quote}</blockquote>")
+        else:
+            blocks.append("<p>" + "<br>".join(inline_html(l) for l in lines) + "</p>")
+    return blocks, figures
+
+
+PASTE_PAGE = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>发布粘贴页</title>
+<style>
+body{font:17px/1.75 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#141b2d;background:#f6f7fa;margin:0}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px 64px}
+.bar{position:sticky;top:0;background:#f6f7fa;padding:12px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #dce0ea}
+button{font:inherit;font-size:15px;padding:8px 14px;border:1.5px solid #141b2d;background:#fff;color:#141b2d;cursor:pointer}
+button:focus-visible{outline:3px solid #2f5fd0;outline-offset:2px}
+#msg,.lab,.note{font-size:14px;color:#5c6478}
+.lab{margin-top:22px}
+.box{background:#fff;border:1px solid #dce0ea;padding:18px 22px;margin-top:8px}
+#title{font-size:22px;font-weight:700;line-height:1.4}
+h2{font-size:21px;margin:26px 0 8px}h3{font-size:18px;margin:20px 0 6px}
+p{margin:12px 0}blockquote{margin:12px 0;padding-left:14px;border-left:3px solid #dce0ea}
+.fig{color:#c0470f}ol,ul{padding-left:1.3em}li{margin:6px 0}
+</style></head><body><div class="wrap">
+<div class="bar"><button id="ct">复制标题</button><button id="cb">复制正文</button>
+<span id="msg">正文带小标题和列表的格式。图片要在 X 的编辑器里手动上传。</span></div>
+<div class="lab">标题</div>
+<div class="box"><div id="title">__TITLE__</div></div>
+<div class="lab">正文</div>
+<div class="box" id="body">
+__BODY__
+</div>
+<div class="lab">图片，按这个顺序上传</div>
+<div class="box"><ol>
+__IMAGES__
+</ol><div class="note">正文里每个橙色的「这里插入图」就是一张图的位置。</div></div>
+</div>
+<script>
+function copyNode(id, label) {
+  var el = document.getElementById(id), range = document.createRange(), sel = getSelection(), ok = false;
+  range.selectNodeContents(el); sel.removeAllRanges(); sel.addRange(range);
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  document.getElementById('msg').textContent = ok ? '已复制' + label : label + '已选中，按 Cmd+C 或 Ctrl+C 复制';
+  if (ok) sel.removeAllRanges();
+}
+document.getElementById('ct').onclick = function () { copyNode('title', '标题'); };
+document.getElementById('cb').onclick = function () { copyNode('body', '正文'); };
+</script></body></html>
+"""
+
+
+def cmd_paste(args):
+    draft = Path(args.file).resolve()
+    fm, body = split_doc(draft.read_text(encoding="utf-8"))
+    if (fm_get(fm, "type") or "single") != "article":
+        sys.exit("paste 只用于 X 文章（type: article）。帖子和串直接复制正文就行。")
+    title = fm_get(fm, "title") or fm_get(fm, "hook")
+    if not title:
+        sys.exit("frontmatter 里没有 title，先把标题填上。")
+    blocks, figures = article_html(inline_text(body))
+    if not blocks:
+        sys.exit("没有正文")
+    paths = [m.strip() for m in fm_get(fm, "media").split(",") if m.strip()]
+    images = [f"封面：{fm_get(fm, 'cover_image') or '还没有封面'}"]
+    for i, name in enumerate(figures):
+        images.append(f"图 {i + 1}：{next((p for p in paths if Path(p).name == name), name)}")
+    page = (PASTE_PAGE.replace("__TITLE__", html.escape(title, quote=False))
+            .replace("__BODY__", "\n".join(blocks))
+            .replace("__IMAGES__", "\n".join(f"<li>{html.escape(i, quote=False)}</li>" for i in images)))
+    out = Path(args.out).resolve() if args.out else ROOT / "assets" / "articles" / draft.stem / "src" / "paste.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page, encoding="utf-8")
+    missing = [p for p in paths if Path(p).name not in figures]
+    if missing:
+        print("⚠️ media 里有图没出现在正文的 [图] 行里：" + "、".join(missing))
+    print(f"粘贴页：{out}")
+    print(f"标题 1 个，正文 {len(blocks)} 段，图 {len(figures)} 张。用浏览器打开，点「复制标题」「复制正文」。")
+
+
 # ---------- archive ----------
 
 def parse_embed(data):
@@ -244,6 +365,9 @@ def cmd_archive(args):
             fm.append(f"{key}:")
 
     media = [l.rstrip() for l in COMMENT_RE.sub("", body).split("\n") if MEDIA_RE.match(l)]
+    if kind == "article" and posted is None:
+        # An article's figures sit between its sections: keep each [图] line where it is.
+        final, media = inline_text(body), []
     today = dt.date.today().isoformat()
     parts = leading_notes(body) + [final] + media
     if len(args.urls) > 1:
@@ -348,6 +472,9 @@ def main():
     c = sub.add_parser("count")
     c.add_argument("file")
     c.add_argument("--allow-long", action="store_true", help="Premium 长帖：超过 280 不报错")
+    pa = sub.add_parser("paste")
+    pa.add_argument("file")
+    pa.add_argument("--out", help="默认写到 assets/articles/<草稿名>/src/paste.html")
     a = sub.add_parser("archive")
     a.add_argument("draft")
     a.add_argument("urls", nargs="+", metavar="url")
@@ -366,6 +493,8 @@ def main():
     args = p.parse_args()
     if args.cmd == "count":
         cmd_count(args)
+    elif args.cmd == "paste":
+        cmd_paste(args)
     elif args.cmd == "archive":
         cmd_archive(args)
     elif args.cmd == "metrics":

@@ -101,6 +101,7 @@ tests/                   脚本的离线测试
 |---|---|
 | `scripts/radar.sh` | 在本机跑一次雷达，报告写进 `radar/reports/` |
 | `python3 scripts/xpost.py count <草稿>` | 按 X 的权重规则数字数：中文 2，英文 1，链接 23 |
+| `python3 scripts/xpost.py paste <文章草稿>` | 给 X 文章出一页粘贴页：一键复制标题和带格式的正文，标出每张图的位置 |
 | `python3 scripts/xpost.py archive <草稿> <链接>` | 核对链接，回填发布信息和线上正文，存 diff，重建台账 |
 | `python3 scripts/xpost.py metrics <文件> impressions=… replies=…` | 回填数据，每次留一条历史记录 |
 | `python3 scripts/xpost.py fetch <链接> --out <目录>` | 把一条公开帖子存成参考文件 |
@@ -109,6 +110,8 @@ tests/                   脚本的离线测试
 脚本有离线测试：`python3 -m unittest discover -s tests`。
 
 `archive` 和 `fetch` 读的是 X 的公开 embed 接口，不需要登录，不需要 API key。普通帖子能取回正文。X 文章不走这个接口，超长帖可能被截断，这两种要你自己提供终稿。
+
+X 文章从写完到发出去的每一步见 [`docs/x-article.md`](docs/x-article.md)。
 
 ## 本机雷达
 

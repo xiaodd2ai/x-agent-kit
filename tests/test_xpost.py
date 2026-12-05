@@ -46,6 +46,46 @@ published:
 <!-- 100/280 -->
 """
 
+ARTICLE = """---
+pillar: demo
+type: article
+status: ready
+origin: idea
+drafted_by: ai
+title: 示例文章的标题
+cover_image: assets/articles/2026-11-24-demo/cover.png
+hook: 开头第一句
+media: assets/articles/2026-11-24-demo/fig1.png, assets/articles/2026-11-24-demo/fig2.png
+url:
+published:
+---
+
+<!--
+事实来源：示例
+-->
+
+开头第一句。
+
+## 第一节
+
+正文里有 **重点** 和 <尖括号>。
+
+[图] assets/articles/2026-11-24-demo/fig1.png（第一张图）
+
+## 第二节
+
+- 列表一
+- 列表二
+
+> 引用里的命令
+
+[图] assets/articles/2026-11-24-demo/fig2.png（第二张图）
+
+结尾一句。
+
+<!-- 开头两段 20/280 -->
+"""
+
 
 def load():
     spec = importlib.util.spec_from_file_location("xpost", SCRIPT)
@@ -175,6 +215,26 @@ class Archive(unittest.TestCase):
         self.assertIn("未与线上核对", text)
         self.assertFalse(self.x.DIFFS.exists())
 
+    def test_article_keeps_each_figure_in_its_section(self):
+        self.draft.write_text(ARTICLE, encoding="utf-8")
+        self.run_archive(published="2026-11-25 21:30")
+        text = (self.x.PUBLISHED / "2026-11" / "2026-11-24-demo.md").read_text(encoding="utf-8")
+        marks = ["## 第一节", "[图] assets/articles/2026-11-24-demo/fig1.png", "## 第二节",
+                 "[图] assets/articles/2026-11-24-demo/fig2.png", "结尾一句。", "未与线上核对"]
+        self.assertEqual([text.count(m) for m in marks], [1] * len(marks))
+        self.assertEqual(sorted(marks, key=text.index), marks)               # figures stay between sections
+        self.assertIn("事实来源：示例", text)
+        self.assertNotIn("20/280", text)
+
+    def test_article_with_users_text_lists_figures_after_it(self):
+        self.draft.write_text(ARTICLE, encoding="utf-8")
+        final = Path(self.tmp.name) / "final.txt"
+        final.write_text("用户改过的终稿。", encoding="utf-8")
+        self.run_archive(published="2026-11-25", text_file=str(final))
+        text = (self.x.PUBLISHED / "2026-11" / "2026-11-24-demo.md").read_text(encoding="utf-8")
+        self.assertLess(text.index("用户改过的终稿。"), text.index("[图] assets/articles/2026-11-24-demo/fig1.png"))
+        self.assertNotIn("## 第一节", text)
+
     def test_refuses_second_archive(self):
         self.run_archive()
         self.draft = self.x.PUBLISHED / "2026-11" / "2026-11-24-demo.md"
@@ -199,6 +259,58 @@ class Archive(unittest.TestCase):
         dest = self.x.PUBLISHED / "2026-11" / "2026-11-24-demo.md"
         with self.assertRaises(SystemExit):
             self.x.cmd_metrics(argparse.Namespace(file=str(dest), pairs=["views=3"], measured=None))
+
+
+class Paste(unittest.TestCase):
+    def setUp(self):
+        self.x = load()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.x.ROOT = self.root
+        self.draft = self.root / "2026-11-24-demo.md"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_paste(self, text, out=None):
+        self.draft.write_text(text, encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()) as printed:
+            self.x.cmd_paste(argparse.Namespace(file=str(self.draft), out=out))
+        return printed.getvalue()
+
+    def test_page_has_title_formatted_body_and_figure_markers(self):
+        printed = self.run_paste(ARTICLE)
+        page = (self.root / "assets" / "articles" / "2026-11-24-demo" / "src" / "paste.html").read_text(encoding="utf-8")
+        self.assertIn('<div id="title">示例文章的标题</div>', page)
+        for piece in ("<h2>第一节</h2>", "<strong>重点</strong>", "&lt;尖括号&gt;", "<li>列表一</li><li>列表二</li>",
+                      "<blockquote>引用里的命令</blockquote>", "<p>结尾一句。</p>"):
+            self.assertIn(piece, page)
+        marks = ["<h2>第一节</h2>", "这里插入图 1：fig1.png", "<h2>第二节</h2>", "这里插入图 2：fig2.png", "结尾一句。"]
+        self.assertEqual(sorted(marks, key=page.index), marks)
+        self.assertNotIn("事实来源", page)                                    # notes never reach the editor
+        self.assertNotIn("20/280", page)
+        self.assertIn("封面：assets/articles/2026-11-24-demo/cover.png", page)
+        self.assertIn("图 2：assets/articles/2026-11-24-demo/fig2.png", page)
+        self.assertIn("图 2 张", printed)
+        self.assertNotIn("⚠️", printed)
+
+    def test_markdown_image_and_missing_figure(self):
+        text = ARTICLE.replace("[图] assets/articles/2026-11-24-demo/fig1.png（第一张图）",
+                               "![](../../assets/articles/2026-11-24-demo/fig1.png)")
+        text = text.replace("[图] assets/articles/2026-11-24-demo/fig2.png（第二张图）\n\n", "")
+        out = self.root / "custom.html"
+        printed = self.run_paste(text, out=str(out))
+        page = out.read_text(encoding="utf-8")
+        self.assertIn("这里插入图 1：fig1.png", page)
+        self.assertNotIn("这里插入图 2", page)
+        self.assertIn("media 里有图没出现在正文", printed)
+        self.assertIn("fig2.png", printed)
+
+    def test_only_articles_with_a_title(self):
+        with self.assertRaises(SystemExit):
+            self.run_paste(DRAFT)
+        with self.assertRaises(SystemExit):
+            self.run_paste(ARTICLE.replace("title: 示例文章的标题\n", "").replace("hook: 开头第一句\n", ""))
 
 
 if __name__ == "__main__":
